@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploratory Analyses Inspired by the Wilson Lab</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; line-height: 1.65; color: #1a1a1a; background: #fff; padding: 0 1rem; }
+.page { max-width: 680px; margin: 0 auto; padding: 3rem 0 5rem; }
+h1 { font-size: 1.5rem; line-height: 1.25; font-weight: bold; margin-bottom: 0.4rem; }
+h2 { font-size: 1.1rem; font-weight: bold; margin: 2.4rem 0 0.5rem; }
+p  { margin-bottom: 1rem; }
+a  { color: #1a1a1a; }
+.byline { color: #555; font-size: 0.9rem; margin-bottom: 2.4rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+hr { border: none; border-top: 1px solid #ddd; margin: 2.4rem 0; }
+.section-nav { font-family: system-ui, sans-serif; font-size: 0.82rem; color: #888; margin-bottom: 2.4rem; }
+.section-nav a { color: #555; margin-right: 1rem; text-decoration: none; }
+.experiment { border-left: 3px solid #1a1a1a; padding-left: 1.2rem; margin: 1.5rem 0; }
+.exp-label { font-family: system-ui, sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #777; margin-bottom: 0.3rem; }
+.exp-title { font-weight: bold; font-size: 1rem; margin-bottom: 0.6rem; }
+.metric-row { display: flex; gap: 2rem; margin: 1rem 0; flex-wrap: wrap; font-family: system-ui, sans-serif; }
+.metric { display: flex; flex-direction: column; }
+.metric-val { font-size: 1.5rem; font-weight: bold; line-height: 1; }
+.metric-desc { color: #666; font-size: 0.8rem; margin-top: 0.15rem; }
+.label-inline { font-family: system-ui, sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: #888; margin: 0.4rem 0; display: block; }
+figcaption { font-family: system-ui, sans-serif; font-size: 0.78rem; color: #777; margin-top: 0.6rem; line-height: 1.45; }
+.panel { border: 1px solid #e0e0e0; border-radius: 3px; padding: 1.1rem 1.1rem; margin: 1rem 0; background: #fcfcfc; }
+.stackbar { display: flex; height: 46px; border-radius: 4px; overflow: hidden; font-family: system-ui, sans-serif; font-size: 0.82rem; color: #fff; cursor: pointer; }
+.seg { display: flex; align-items: center; justify-content: center; text-align: center; transition: opacity .15s; padding: 0 4px; }
+.seg:hover { opacity: 0.88; }
+.seg.only { background: #2e7d6b; }
+.seg.conc { background: #4a7aa8; }
+.seg.miss { background: #b06a3a; }
+.seglegend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-family: system-ui, sans-serif; font-size: 0.78rem; color: #444; }
+.li { display: flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; }
+.detail { font-family: system-ui, sans-serif; font-size: 0.86rem; background: #f5efe9; border-radius: 4px; padding: 0.7rem 0.9rem; margin-top: 0.8rem; line-height: 1.55; min-height: 44px; }
+.detail b { color: #b06a3a; }
+.subbars { margin-top: 8px; }
+.subrow { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-family: system-ui, sans-serif; font-size: 0.8rem; }
+.sublbl { width: 220px; text-align: right; flex-shrink: 0; color: #555; }
+.subtrack { flex: 1; height: 16px; background: #efe7df; border-radius: 2px; position: relative; }
+.subfill { position: absolute; left: 0; top: 0; height: 100%; background: #b06a3a; border-radius: 2px; }
+.subnum { width: 26px; font-size: 0.76rem; color: #555; }
+/* spectrum */
+.spec { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; font-family: system-ui, sans-serif; }
+.specrow { display: flex; align-items: center; gap: 10px; }
+.specname { width: 108px; text-align: right; flex-shrink: 0; font-size: 0.82rem; color: #333; cursor: pointer; }
+.specname:hover { color: #000; text-decoration: underline; }
+.spectrack { flex: 1; height: 24px; background: #f1f1f1; border-radius: 3px; position: relative; }
+.specfill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 3px; display: flex; align-items: center; padding-left: 8px; color: #fff; font-size: 0.74rem; font-weight: 600; }
+.specex { font-family: system-ui, sans-serif; font-size: 0.82rem; color: #555; background: #f0f4f6; border-radius: 4px; padding: 0.6rem 0.85rem; margin-top: 0.7rem; min-height: 40px; line-height: 1.5; }
+.specex b { color: #2c5f7a; }
+footer { font-family: system-ui, sans-serif; font-size: 0.82rem; color: #888; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #eee; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Exploratory Analyses Inspired by the Wilson Lab</h1>
+  <div class="byline">
+    Cathy Liu &nbsp;&middot;&nbsp; Computational Genomics &nbsp;&middot;&nbsp; cathyliu014@gmail.com<br>
+    Prepared for the Wilson Lab, UCSF Center for Encephalitis and Meningitis<br>
+    Personal exploratory project, July 2026
+  </div>
+
+  <div class="section-nav">
+    <a href="#motivation">Motivation</a>
+    <a href="#a1">Yield</a>
+    <a href="#a2">Spectrum</a>
+    <a href="#relevance">Relevance</a>
+  </div>
+
+  <p>
+    In about half of severe meningitis and encephalitis cases, no cause is ever found. Standard tests each look
+    for one suspected organism at a time, so anything unexpected slips through. The lab built a different approach:
+    sequence all the genetic material in a sample of spinal fluid, remove the human reads, and see what pathogen is
+    left. Because it does not decide in advance what to look for, it can catch organisms no one thought to test for.
+  </p>
+  <p>
+    I took the results of the lab's landmark trial and its longer clinical experience and laid out what this
+    agnostic sequencing actually catches, and, just as importantly, what it misses and why. The misses turn out to
+    be the most informative part, because they map exactly onto how the method works.
+  </p>
+
+  <hr id="motivation">
+
+  <h2>How the test works</h2>
+  <p>
+    Metagenomic sequencing reads the DNA and RNA in the spinal fluid itself and matches the non-human reads against
+    a database of known pathogens. That makes it unbiased about which organism it finds, but it also means it can
+    only find something that is physically present as genetic material in that particular sample. An infection that
+    shows up only as antibodies, or that sits in brain tissue rather than fluid, or that is present at very low
+    levels, can be invisible to it.
+  </p>
+
+  <hr id="a1">
+
+  <h2>Analysis 1 &mdash; What agnostic sequencing added, and what it missed</h2>
+  <div class="experiment">
+    <div class="exp-label">Method</div>
+    <div class="exp-title">The 58 infections from the multicenter trial, by how they were diagnosed</div>
+    <p style="margin-top:0.6rem; font-size:0.92rem;">
+      In the trial, 204 patients at eight hospitals were tested and 58 nervous-system infections were found. The
+      bar breaks those 58 down by how sequencing performed. Click a segment for detail; the misses expand into the
+      reasons behind them.
+    </p>
+  </div>
+
+  <div class="panel">
+    <div class="stackbar" id="stack">
+      <div class="seg only" data-k="only" style="flex:13">13 only by mNGS</div>
+      <div class="seg conc" data-k="conc" style="flex:19">19 concurrent</div>
+      <div class="seg miss" data-k="miss" style="flex:26">26 missed</div>
+    </div>
+    <div class="seglegend">
+      <div class="li"><span class="sw" style="background:#2e7d6b"></span>found only by sequencing</div>
+      <div class="li"><span class="sw" style="background:#4a7aa8"></span>agreed with standard testing</div>
+      <div class="li"><span class="sw" style="background:#b06a3a"></span>missed by sequencing</div>
+    </div>
+    <div class="detail" id="detail">Click a segment above. The 13 diagnoses made only by sequencing are the agnostic advantage; the 26 misses show the method's limits.</div>
+    <div class="subbars" id="subbars"></div>
+    <figcaption>Data: Wilson, Sample et al., New England Journal of Medicine 2019, multicenter CSF mNGS trial (204 patients, 58 infections).</figcaption>
+  </div>
+
+  <div class="metric-row">
+    <div class="metric"><span class="metric-val">13</span><span class="metric-desc">diagnoses only sequencing made</span></div>
+    <div class="metric"><span class="metric-val">8 / 13</span><span class="metric-desc">had a likely clinical effect</span></div>
+    <div class="metric"><span class="metric-val">204</span><span class="metric-desc">patients, 8 hospitals</span></div>
+  </div>
+
+  <p>
+    The misses are the interesting part. None of them is sequencing failing at its own job. Eleven were diagnosed
+    only by antibody tests, where the body's response is present but the pathogen's genetic material is not; seven
+    were found in tissue other than spinal fluid, so the organism was never in the sample; and eight were truly in
+    the fluid but at levels too low to clear the background. Read that way, the 26 misses are a precise map of where
+    the assay needs help, not a verdict against it.
+  </p>
+
+  <hr id="a2">
+
+  <h2>Analysis 2 &mdash; The spectrum of what turns up</h2>
+  <div class="experiment">
+    <div class="exp-label">Result</div>
+    <div class="exp-title">Seven years of clinical CSF sequencing, by pathogen class</div>
+    <p style="margin-top:0.6rem; font-size:0.92rem;">
+      Across 4,828 spinal-fluid samples over seven years, sequencing returned 797 organisms from 697 samples. Click
+      a class to see examples of what agnostic testing pulled out of that group.
+    </p>
+  </div>
+
+  <div class="panel">
+    <div class="spec" id="spec"></div>
+    <div class="specex" id="specex">Click a pathogen class to see examples.</div>
+    <figcaption>Data: seven-year clinical CSF mNGS performance (Nature Medicine 2024), 4,828 samples, 797 organisms.</figcaption>
+  </div>
+
+  <hr id="relevance">
+
+  <h2>Why this matters for the lab</h2>
+  <p>
+    Laying the yield out this way is how you decide where to push the assay next. The three kinds of misses point
+    at three different fixes: pairing sequencing with antibody detection for the organisms that only show an immune
+    footprint, thinking about sampling for infections that hide in tissue, and improving the sensitivity floor for
+    the low-level cases. The same accounting can run continuously over the clinical service to watch how yield
+    shifts as methods change, which is exactly the kind of feedback loop that keeps a diagnostic sharp.
+  </p>
+
+  <h2>What I would bring</h2>
+  <p>
+    My background is in computational genomics. I am comfortable with sequencing data, pathogen and host analysis,
+    and building tools that turn a stream of results into something a clinician or researcher can read at a glance.
+    I would be glad to help with the lab's metagenomic and antibody pipelines, and with tracking assay performance
+    across the clinical program.
+  </p>
+
+  <h2>Methods note</h2>
+  <p style="font-size:0.9rem; color:#444;">
+    Numbers are drawn directly from published work by the lab: the multicenter trial (Wilson, Sample et al., New
+    England Journal of Medicine 2019; 204 patients, 58 infections, 13 diagnosed only by mNGS, 19 concurrent, 26
+    missed with the stated reasons) and the seven-year clinical experience (Nature Medicine 2024; 4,828 samples,
+    797 organisms across the five classes shown). Example organisms per class are drawn from pathogens reported in
+    these studies. This is a summary and framing of published results, not a new analysis of raw sequencing data.
+  </p>
+
+  <footer>
+    Cathy Liu &nbsp;&middot;&nbsp; cathyliu014@gmail.com &nbsp;&middot;&nbsp; 415-216-3799<br>
+    Epilepsy neurostimulation project, <a href="https://arxiv.org/abs/2606.04339">arXiv:2606.04339</a>
+  </footer>
+
+</div>
+
+<script>
+// Analysis 1 detail
+const DETAIL={
+ only:'<b>13 infections were found only by sequencing</b>, missed by all standard testing at the source hospital. Of these, 8 had a likely clinical effect and 7 directly guided treatment. This is the agnostic advantage: catching organisms no one thought to test for.',
+ conc:'<b>19 infections were found by sequencing and by standard testing at the same time.</b> Here sequencing confirmed the answer rather than adding a new one, which still matters for a test meant to run first and catch everything.',
+ miss:'<b>26 infections were missed by sequencing</b> — and each for a reason that fits how the method works. See the breakdown below.'
+};
+const MISS=[
+ ['Antibody only (pathogen genetic material not in fluid)',11],
+ ['Found in other tissue, not spinal fluid',7],
+ ['Present in fluid but too low to clear background',8],
+];
+const detail=document.getElementById('detail'), subbars=document.getElementById('subbars');
+document.querySelectorAll('#stack .seg').forEach(s=>{
+  s.onclick=()=>{ const k=s.dataset.k; detail.innerHTML=DETAIL[k]; subbars.innerHTML='';
+    if(k==='miss'){ MISS.forEach(([lbl,n])=>{ subbars.insertAdjacentHTML('beforeend',
+      `<div class="subrow"><div class="sublbl">${lbl}</div><div class="subtrack"><div class="subfill" style="width:${n/11*100}%"></div></div><div class="subnum">${n}</div></div>`); }); }
+  };
+});
+
+// Analysis 2 spectrum
+const SPEC=[
+ ['DNA viruses',363,'#2c5f7a','Herpes simplex virus, varicella-zoster, cytomegalovirus, Epstein-Barr virus, human herpesvirus 6, and JC virus. The largest group — herpesviruses are common but treatable causes of encephalitis.'],
+ ['RNA viruses',211,'#3f7cae','Enterovirus, HIV, West Nile virus, and St. Louis encephalitis virus. Sequencing reads RNA as well as DNA, so it catches these agnostically without a virus-specific test.'],
+ ['Bacteria',132,'#5a8fb0','Streptococcus, Mycobacterium tuberculosis, Nocardia, and Leptospira. The lab\'s first famous case was a boy whose neuroleptospirosis was found only by sequencing.'],
+ ['Fungi',68,'#7aa7c2','Cryptococcus, Candida, and Coccidioides. Fungal meningitis is easy to miss with routine testing, especially outside endemic regions.'],
+ ['Parasites',23,'#9ac0d4','Toxoplasma, Taenia solium (neurocysticercosis), and Balamuthia. Rare, often unexpected, and the kind of diagnosis agnostic testing exists to rescue.'],
+];
+const spec=document.getElementById('spec'), specex=document.getElementById('specex');
+const smax=363;
+SPEC.forEach(([name,n,col,ex])=>{
+  const row=document.createElement('div'); row.className='specrow';
+  row.innerHTML=`<div class="specname">${name}</div><div class="spectrack"><div class="specfill" style="width:${n/smax*100}%;background:${col}">${n}</div></div>`;
+  row.querySelector('.specname').onclick=()=>{ specex.innerHTML=`<b>${name} (${n})</b> — ${ex}`; };
+  row.querySelector('.specfill').onclick=()=>{ specex.innerHTML=`<b>${name} (${n})</b> — ${ex}`; };
+  spec.appendChild(row);
+});
+</script>
+</body>
+</html>
